@@ -5,9 +5,9 @@ async function getHtml(req) {
     let taskId = '';
 
     // see if the id exists in the database
-    if (req.body.id !== undefined && req.body.id.length !== 0) {
+    if (db.isUuid(req.body.id)) {
         taskId = req.body.id;
-        let stmt = await db.executeStatement('select ID, title, state from tasks where ID = ' + taskId);
+        let stmt = await db.executeStatement('SELECT id FROM config.tasks WHERE id = $1', [taskId]);
         if (stmt.length === 0) {
             taskId = '';
         }
@@ -18,13 +18,23 @@ async function getHtml(req) {
         let title = req.body.title;
         let userid = req.cookies.userid;
 
-        if (taskId === ''){
-            stmt = db.executeStatement("insert into tasks (title, state, userID) values ('"+title+"', '"+state+"', '"+userid+"')");
+        if (!db.isUuid(userid)) {
+            html += "<span class='info info-error'>No update was made</span>";
+        } else if (taskId === ''){
+            await db.executeStatement(
+                'INSERT INTO config.tasks (title, state, userid) VALUES ($1, $2, $3)',
+                [title, state, userid]
+            );
         } else {
-            stmt = db.executeStatement("update tasks set title = '"+title+"', state = '"+state+"' where ID = "+taskId);
+            await db.executeStatement(
+                'UPDATE config.tasks SET title = $1, state = $2 WHERE id = $3',
+                [title, state, taskId]
+            );
         }
 
-        html += "<span class='info info-success'>Update successfull</span>";
+        if (db.isUuid(userid)) {
+            html += "<span class='info info-success'>Update successfull</span>";
+        }
     } else {
         html += "<span class='info info-error'>No update was made</span>";
     }

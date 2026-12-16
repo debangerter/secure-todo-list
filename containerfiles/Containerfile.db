@@ -1,3 +1,5 @@
-FROM mariadb:latest
+FROM docker.io/library/postgres:19-alpine
 
-COPY ./db/m183_lb2.sql /docker-entrypoint-initdb.d/
+COPY ./db/init/ /docker-entrypoint-initdb.d/
+
+USER postgres

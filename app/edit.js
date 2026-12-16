@@ -7,13 +7,15 @@ async function getHtml(req) {
     let html = '';
     let options = ["Open", "In Progress", "Done"];
 
-    if(req.query.id !== undefined) {
+    if(db.isUuid(req.query.id)) {
         console.log('req.query: ')
         console.log(req.query);
         console.log(req.query.id);
         taskId = req.query.id;
-        let conn = await db.connectDB();
-        let [result, fields] = await conn.query('select ID, title, state from tasks where ID = '+taskId);
+        let result = await db.executeStatement(
+            'SELECT id, title, state FROM config.tasks WHERE id = $1',
+            [taskId]
+        );
         if(result.length > 0) {
             title = result[0].title;
             state = result[0].state;

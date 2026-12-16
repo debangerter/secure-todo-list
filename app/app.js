@@ -11,6 +11,7 @@ const editTask = require('./edit');
 const saveTask = require('./savetask');
 const search = require('./search');
 const searchProvider = require('./search/v2/index');
+const migrate = require('./fw/migrate');
 
 const app = express();
 const PORT = 3000;
@@ -23,7 +24,7 @@ app.use(session({
 }));
 
 // Middleware für Body-Parser
-app.use(express.urlencoded({ extended: true }));
+app.use(express.urlencoded({extended: true}));
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
 app.use(cookieParser());
@@ -49,8 +50,8 @@ app.post('/', async (req, res) => {
 
 // edit task
 app.get('/admin/users', async (req, res) => {
-    if(activeUserSession(req)) {
-        let html = await wrapContent(await adminUser.html, req);
+    if (activeUserSession(req)) {
+        let html = await wrapContent(await adminUser.html(), req);
         res.send(html);
     } else {
         res.redirect('/');
@@ -71,7 +72,7 @@ app.get('/edit', async (req, res) => {
 app.get('/login', async (req, res) => {
     let content = await login.handleLogin(req, res);
 
-    if(content.user.userid !== 0) {
+    if (content.user.userid !== 0) {
         // login was successful... set cookies and redirect to /
         login.startUserSession(res, content.user);
     } else {
@@ -84,8 +85,8 @@ app.get('/login', async (req, res) => {
 // Logout
 app.get('/logout', (req, res) => {
     req.session.destroy();
-    res.cookie('username','');
-    res.cookie('userid','');
+    res.cookie('username', '');
+    res.cookie('userid', '');
     res.redirect('/login');
 });
 
@@ -122,13 +123,21 @@ app.get('/search/v2/', async (req, res) => {
 
 
 // Server starten
-app.listen(PORT, () => {
-    console.log(`Server is running on http://localhost:${PORT}`);
+async function startServer() {
+    await migrate();
+    app.listen(PORT, () => {
+        console.log(`Server is running on http://localhost:${PORT}`);
+    });
+}
+
+startServer().catch(e => {
+    console.error('Server start failed:', e);
+    process.exit(1);
 });
 
 async function wrapContent(content, req) {
     let headerHtml = await header(req);
-    return headerHtml+content+footer;
+    return headerHtml + content + footer;
 }
 
 function activeUserSession(req) {

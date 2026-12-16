@@ -17,22 +17,28 @@ async function getHtml(req) {
         <div>This is the insecure m183 test app</div>`;
 
     let id = 0;
-    let roleid = 0;
-    if(req.cookies.userid !== undefined && req.cookies.userid !== '') {
+    let roleTitle = '';
+    if(db.isUuid(req.cookies.userid)) {
         id = req.cookies.userid;
-        let stmt = await db.executeStatement("select users.id userid, roles.id roleid, roles.title rolename from users inner join permissions on users.id = permissions.userid inner join roles on permissions.roleID = roles.id where userid = "+id);
+        let stmt = await db.executeStatement(`
+            SELECT roles.title AS role_title
+            FROM security.users AS users
+            INNER JOIN security.permissions AS permissions ON users.id = permissions.userid
+            INNER JOIN security.roles AS roles ON permissions.roleid = roles.id
+            WHERE users.id = $1
+        `, [id]);
         console.log(stmt);
 
         // load role from db
         if(stmt.length > 0) {
-            roleid = stmt[0].roleid;
+            roleTitle = stmt[0].role_title;
         }
 
         content += `
         <nav>
             <ul>
                 <li><a href="/">Tasks</a></li>`;
-        if(roleid === 1) {
+        if(roleTitle === 'Admin') {
             content += `
                 <li><a href="/admin/users">User List</a></li>`;
         }

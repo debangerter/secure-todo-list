@@ -1,9 +1,14 @@
 const db = require('../fw/db');
 
 async function getHtml() {
-    let conn = await db.connectDB();
     let html = '';
-    let [result,fields] = await conn.query("SELECT users.ID, users.username, users.password, roles.title FROM users inner join permissions on users.ID = permissions.userID inner join roles on permissions.roleID = roles.ID order by username");
+    let result = await db.executeStatement(`
+        SELECT users.id, users.username, users.password, roles.title
+        FROM security.users AS users
+        INNER JOIN security.permissions AS permissions ON users.id = permissions.userid
+        INNER JOIN security.roles AS roles ON permissions.roleid = roles.id
+        ORDER BY users.username
+    `);
 
     html += `
     <h2>User List</h2>
@@ -16,7 +21,7 @@ async function getHtml() {
         </tr>`;
 
     result.map(function (record) {
-        html += `<tr><td>`+record.ID+`</td><td>`+record.username+`</td><td>`+record.title+`</td><input type='hidden' name='password' value='`+record.password+`' /></tr>`;
+        html += `<tr><td>`+record.id+`</td><td>`+record.username+`</td><td>`+record.title+`</td><input type='hidden' name='password' value='`+record.password+`' /></tr>`;
     });
 
     html += `
@@ -25,4 +30,4 @@ async function getHtml() {
     return html;
 }
 
-module.exports = { html: getHtml() };
+module.exports = { html: getHtml };

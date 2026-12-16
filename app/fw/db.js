@@ -1,21 +1,27 @@
-const mysql = require('mysql2/promise');
-const dbConfig = require('../config');
+const { Pool } = require('pg');
 
-// Verbindung zur Datenbank herstellen
+const dbConfig = {
+    host: process.env.DB_HOST,
+    port: Number(process.env.DB_PORT),
+    user: process.env.DB_USER,
+    password: process.env.DB_PWD,
+    database: process.env.DB_NAME
+}
+
+const pool = new Pool(dbConfig);
+
 async function connectDB() {
-    try {
-        const connection = await mysql.createConnection(dbConfig);
-        console.log('Database connected');
-        return connection;
-    } catch (error) {
-        console.error('Error connecting to database:', error);
-    }
+    return pool.connect();
 }
 
-async function executeStatement(statement) {
-    let conn = await connectDB();
-    const [results, fields] = await conn.query(statement);
-    return results;
+// TODO: Noch besser vor SQL-Injection schützen
+async function executeStatement(statement, params = []) {
+    const result = await pool.query(statement, params);
+    return result.rows;
 }
 
-module.exports = { connectDB: connectDB, executeStatement: executeStatement };
+function isUuid(value) {
+    return typeof value === 'string' && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(value);
+}
+
+module.exports = { connectDB, executeStatement, isUuid };

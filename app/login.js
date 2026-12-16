@@ -32,16 +32,15 @@ async function validateLogin (username, password) {
     let result = { valid: false, msg: '', userId: 0 };
 
     // Connect to the database
-    const dbConnection = await db.connectDB();
-
-    const sql = `SELECT id, username, password FROM users WHERE username='`+username+`'`;
     try {
-        const [results, fields] = await dbConnection.query(sql);
+        const results = await db.executeStatement(
+            'SELECT id, username, password FROM security.users WHERE username = $1',
+            [username]
+        );
 
         if(results.length > 0) {
             // Bind the result variables
             let db_id = results[0].id;
-            let db_username = results[0].username;
             let db_password = results[0].password;
 
             // Verify the password
@@ -58,8 +57,8 @@ async function validateLogin (username, password) {
             result.msg = 'Username does not exist';
         }
 
-        console.log(results); // results contains rows returned by server
-        //console.log(fields); // fields contains extra meta data about results, if available
+        // console.log(results); // results contains rows returned by server
+        // console.log(fields); // fields contains extra meta data about results, if available
     } catch (err) {
         console.log(err);
     }

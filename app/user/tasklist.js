@@ -13,17 +13,22 @@ async function getHtml(req) {
             </tr>
     `;
 
-    let conn = await db.connectDB();
-    let [result, fields] = await conn.query('select ID, title, state from tasks where UserID = ' + req.cookies.userid);
+    let result = [];
+    if (db.isUuid(req.cookies.userid)) {
+        result = await db.executeStatement(
+            'SELECT id, title, state FROM config.tasks WHERE userid = $1',
+            [req.cookies.userid]
+        );
+    }
     console.log(result);
     result.forEach(function(row) {
         html += `
             <tr>
-                <td>`+row.ID+`</td>
+                <td>`+row.id+`</td>
                 <td class="wide">`+row.title+`</td>
                 <td>`+ucfirst(row.state)+`</td>
                 <td>
-                    <a href="edit?id=`+row.ID+`">edit</a> | <a href="delete?id=`+row.ID+`">delete</a>
+                    <a href="edit?id=`+row.id+`">edit</a> | <a href="delete?id=`+row.id+`">delete</a>
                 </td>
             </tr>`;
     });
