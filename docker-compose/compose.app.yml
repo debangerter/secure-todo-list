@@ -9,26 +9,33 @@ services:
       - "3306"
     environment:
       - MARIADB_ROOT_PASSWORD=Some.Real.Secr3t
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 30s
     networks:
       - db
 
   web:
-    image: node:latest
-    user: "node"
-    working_dir: /home/node/app
+    depends_on:
+      db:
+        condition: service_healthy
+    build:
+      context: ..
+      dockerfile: ./containerfiles/Containerfile.web
     container_name: m183-lb2-web
     environment:
       - DBSERVER=m183-lb2-db
       - NODE_ENV=production
     ports:
       - "80:3000"
-    volumes:
-      - type: bind
-        source: ../app
-        target: /home/node/app
-    command: "npm start"
     networks:
       - db
+      - frontend
 
 networks:
   db:
+    internal: true
+  frontend:
