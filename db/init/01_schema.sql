@@ -11,12 +11,12 @@
 \quit 1
 \endif
 
-CREATE ROLE :'user_name' LOGIN PASSWORD :'database_password';
-CREATE SCHEMA config AUTHORIZATION :'user_name';
-CREATE SCHEMA security AUTHORIZATION :'user_name';
-ALTER ROLE :'user_name' SET search_path TO config, security;
+CREATE ROLE :"user_name" LOGIN PASSWORD :'database_password';
+CREATE SCHEMA config AUTHORIZATION :"user_name";
+CREATE SCHEMA security AUTHORIZATION :"user_name";
+ALTER ROLE :"user_name" SET search_path TO config, security;
 
-SET ROLE :'user_name';
+SET ROLE :"user_name";
 
 CREATE TYPE config.task_state AS ENUM ('open', 'in progress', 'done');
 
