@@ -70,7 +70,7 @@ app.get('/edit', async (req, res) => {
 });
 
 // Login-Seite anzeigen
-app.get('/login', async (req, res) => {
+async function loginHandler(req, res) {
     let content = await login.handleLogin(req, res);
 
     if (content.user.userid !== 0) {
@@ -81,10 +81,13 @@ app.get('/login', async (req, res) => {
         let html = await wrapContent(content.html, req);
         res.send(html);
     }
-});
+}
+
+app.get('/login', loginHandler);
+app.post('/login', loginHandler);
 
 // Logout
-app.get('/logout', (req, res) => {
+app.post('/logout', (req, res) => {
     req.session.destroy();
     res.cookie('username', '');
     res.cookie('userid', '');
@@ -94,7 +97,7 @@ app.get('/logout', (req, res) => {
 // Profilseite anzeigen
 app.get('/profile', (req, res) => {
     if (req.session.loggedin) {
-        res.send(`Welcome, ${req.session.username}! <a href="/logout">Logout</a>`);
+        res.send(`Welcome, ${req.session.username}! <form method="post" action="/logout" style="display:inline"><button type="submit">Logout</button></form>`);
     } else {
         res.send('Please login to view this page');
     }

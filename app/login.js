@@ -5,13 +5,13 @@ async function handleLogin(req, res) {
     let msg = '';
     let user = { 'username': '', 'userid': 0 };
 
-    if(typeof req.query.username !== 'undefined' && typeof req.query.password !== 'undefined') {
+    if(req.method === 'POST' && req.body && typeof req.body.username === 'string' && typeof req.body.password === 'string') {
         // Get username and password from the form and call the validateLogin
-        let result = await validateLogin(req.query.username, req.query.password);
+        let result = await validateLogin(req.body.username, req.body.password);
 
         if(result.valid) {
             // Login is correct. Store user information to be returned.
-            user.username = req.query.username;
+            user.username = req.body.username;
             user.userid = result.userId;
             msg = result.msg;
         } else {
@@ -30,7 +30,7 @@ function startUserSession(res, user) {
 }
 
 async function validateLogin (username, password) {
-    let result = { valid: false, msg: '', userId: 0 };
+    let result = { valid: false, msg: 'Login incorrect', userId: 0 };
 
     // Connect to the database
     try {
@@ -48,11 +48,12 @@ async function validateLogin (username, password) {
             if (await verifyPassword(hash, password)) {
                 result.userId = db_id;
                 result.valid = true;
-                result.msg = 'login correct';
-            } else {
-                // Password is incorrect
-                result.msg = 'Incorrect password';
+                result.msg = 'Login successful';
             }
+            // else {
+            //     // Password is incorrect
+            //     result.msg = 'Incorrect password';
+            // }
         }
         // else {
         //     // Username does not exist
@@ -72,7 +73,7 @@ function getHtml() {
     return `
     <h2>Login</h2>
 
-    <form id="form" method="get" action="/login">
+    <form id="form" method="post" action="/login">
         <div class="form-group">
             <label for="username">Username</label>
             <input type="text" class="form-control size-medium" name="username" id="username">

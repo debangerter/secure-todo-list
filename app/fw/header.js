@@ -43,7 +43,7 @@ async function getHtml(req) {
                 <li><a href="/admin/users">User List</a></li>`;
         }
         content += `
-                <li><a href="/logout">Logout</a></li>
+                <li><form method="post" action="/logout" style="display:inline"><button type="submit">Logout</button></form></li>
             </ul>
         </nav>`;
     }
