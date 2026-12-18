@@ -1,3 +1,4 @@
+const {verifyPassword} = require('./security/crypt')
 const db = require('./fw/db');
 
 async function handleLogin(req, res) {
@@ -41,10 +42,10 @@ async function validateLogin (username, password) {
         if(results.length > 0) {
             // Bind the result variables
             let db_id = results[0].id;
-            let db_password = results[0].password;
+            let hash = results[0].password;
 
             // Verify the password
-            if (password == db_password) {
+            if (await verifyPassword(hash, password)) {
                 result.userId = db_id;
                 result.valid = true;
                 result.msg = 'login correct';
@@ -52,10 +53,11 @@ async function validateLogin (username, password) {
                 // Password is incorrect
                 result.msg = 'Incorrect password';
             }
-        } else {
-            // Username does not exist
-            result.msg = 'Username does not exist';
         }
+        // else {
+        //     // Username does not exist
+        //     result.msg = 'Username does not exist';
+        // }
 
         // console.log(results); // results contains rows returned by server
         // console.log(fields); // fields contains extra meta data about results, if available
@@ -77,7 +79,7 @@ function getHtml() {
         </div>
         <div class="form-group">
             <label for="password">Password</label>
-            <input type="text" class="form-control size-medium" name="password" id="password">
+            <input type="password" class="form-control size-medium" name="password" id="password">
         </div>
         <div class="form-group">
             <label for="submit" ></label>

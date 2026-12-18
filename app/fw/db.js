@@ -1,14 +1,9 @@
+const fs = require('fs');
 const { Pool } = require('pg');
 
-const dbConfig = {
-    host: process.env.DB_HOST,
-    port: Number(process.env.DB_PORT),
-    user: process.env.DB_USER,
-    password: process.env.DB_PWD,
-    database: process.env.DB_NAME
-}
-
-const pool = new Pool(dbConfig);
+const pool = new Pool({
+    password: fs.readFileSync('/run/secrets/db_password', 'utf8')
+});
 
 async function connectDB() {
     return pool.connect();

@@ -2,6 +2,7 @@ FROM docker.io/node:latest
 
 WORKDIR /home/node/app
 COPY ./app/ /home/node/app
+RUN npm install -g node-gyp
 RUN npm install --omit=dev
 
 USER node

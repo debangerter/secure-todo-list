@@ -11,7 +11,8 @@ const editTask = require('./edit');
 const saveTask = require('./savetask');
 const search = require('./search');
 const searchProvider = require('./search/v2/index');
-const migrate = require('./fw/migrate');
+const initializeSchema = require('./fw/migration');
+const initializeData = require('./fw/seeder');
 
 const app = express();
 const PORT = 3000;
@@ -124,7 +125,8 @@ app.get('/search/v2/', async (req, res) => {
 
 // Server starten
 async function startServer() {
-    await migrate();
+    await initializeSchema();
+    await initializeData();
     app.listen(PORT, () => {
         console.log(`Server is running on http://localhost:${PORT}`);
     });

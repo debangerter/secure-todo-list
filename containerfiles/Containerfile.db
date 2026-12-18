@@ -1,5 +1,0 @@
-FROM docker.io/library/postgres:19-alpine
-
-COPY ./db/init/ /docker-entrypoint-initdb.d/
-
-USER postgres
